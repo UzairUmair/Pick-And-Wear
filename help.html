@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Help & FAQ — Pick & Wear. How to order, delivery, payment, returns and support." />
+  <title>Help &amp; FAQ — Pick &amp; Wear</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============ SHARED NAVBAR ============ -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand"><img src="logo.png" alt="Pick & Wear logo" class="brand-logo" /></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="categories.html" class="nav-link">Categories</a>
+        <a href="new-arrivals.html" class="nav-link">New Arrivals</a>
+        <a href="best-sellers.html" class="nav-link">Best Sellers</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="help.html" class="nav-link">Help</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="searchToggle" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
+        </button>
+        <a class="icon-btn cart-btn" href="cart.html" aria-label="Cart">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M7 18a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm10 0a2 2 0 1 0 2 2 2 2 0 0 0-2-2zM7.16 14h9.45a2 2 0 0 0 1.92-1.45l1.83-6.4A1 1 0 0 0 19.4 5H6.21l-.94-2H2v2h2l3.6 7.59-1.35 2.44A2 2 0 0 0 8 18h11v-2H8.42a.25.25 0 0 1-.22-.37z"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="icon-btn hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ SHARED SEARCH OVERLAY ============ -->
+  <div class="search-overlay" id="searchOverlay">
+    <button class="search-close" id="searchClose" aria-label="Close search">&times;</button>
+    <div class="search-box">
+      <h3>What are you looking for?</h3>
+      <input type="text" id="searchInput" placeholder="Search products, e.g. watch, bag, earbuds..." />
+      <div class="search-tags"><span>Track Suit</span><span>Gloves</span><span>Hair Mask</span><span>Wall Art</span><span>Sandals</span></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============ PAGE BANNER ============ -->
+    <section class="page-banner">
+      <div class="container reveal">
+        <span class="eyebrow">Help Centre</span>
+        <h1>Help &amp; FAQ</h1>
+        <p>Everything you need to know about ordering, delivery, payment and support.</p>
+        <div class="breadcrumb"><a href="index.html">Home</a> / Help</div>
+      </div>
+    </section>
+
+    <!-- ============ QUICK CONTACT CHANNELS ============ -->
+    <section class="section" style="padding-bottom:0;">
+      <div class="container">
+        <div class="help-channels">
+          <a class="help-channel reveal" href="https://wa.me/923192959355" target="_blank" rel="noopener">
+            <div class="hc-icon">💬</div><h4>WhatsApp Support</h4><p>+92 319 2959355 — fastest replies</p>
+          </a>
+          <a class="help-channel reveal" href="mailto:next.studio.official1@gmail.com">
+            <div class="hc-icon">✉️</div><h4>Email Us</h4><p>next.studio.official1@gmail.com</p>
+          </a>
+          <a class="help-channel reveal" href="contact.html">
+            <div class="hc-icon">📝</div><h4>Contact Form</h4><p>Send us a detailed message</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ACCORDION ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal"><span class="eyebrow">Common Questions</span><h2>Frequently Asked Questions</h2></div>
+        <div class="faq-wrap">
+
+          <div class="faq-item reveal">
+            <div class="faq-q">How do I place an order?</div>
+            <div class="faq-a">Browse our Shop, open any product and click <strong>Add to Cart</strong> or <strong>Order Now</strong>. On the checkout page, fill in your name, phone, address and city, choose a payment method, and click <strong>Place Order</strong>. You'll instantly see an order confirmation with your Order ID. You can also order directly via WhatsApp using the green button.</div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">How does delivery work?</div>
+            <div class="faq-a">We deliver across Pakistan. After you place an order, our team confirms it with you and dispatches your parcel. Typical delivery takes <strong>2–5 working days</strong> depending on your city. Shipping is <strong>free on orders over Rs. 5,000</strong>; a flat Rs. 200 applies below that.</div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">What payment methods do you accept?</div>
+            <div class="faq-a">We accept <strong>Cash on Delivery (COD)</strong>, <strong>Easypaisa</strong>, <strong>JazzCash</strong> and <strong>Bank Transfer</strong>. Choose your preferred method during checkout. With COD you pay the rider when your order arrives.</div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">What is your return / exchange policy?</div>
+            <div class="faq-a">We offer an <strong>easy 7-day exchange</strong> on unused items in their original condition and packaging. If a product arrives damaged or incorrect, contact us within 48 hours of delivery and we'll arrange a replacement or refund.</div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">How do I confirm my order or check its status?</div>
+            <div class="faq-a">As soon as you place an order, you receive an on-screen confirmation with a unique Order ID (e.g. <em>PW-20260604-153012</em>). Our team also contacts you on your phone/WhatsApp to confirm. To check status anytime, message us on WhatsApp with your Order ID.</div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">How do I contact support?</div>
+            <div class="faq-a">The fastest way is <strong>WhatsApp</strong> at +92 319 2959355. You can also email <strong>next.studio.official1@gmail.com</strong> or use our <a href="contact.html">Contact form</a>. We aim to reply within 24 hours.</div>
+          </div>
+
+          <div class="faq-item reveal">
+            <div class="faq-q">Are the products genuine and good quality?</div>
+            <div class="faq-a">Absolutely. Every item is carefully selected and quality-checked before dispatch. If you're ever unsatisfied, our exchange policy has you covered — your confidence in Pick &amp; Wear matters to us.</div>
+          </div>
+
+        </div>
+
+        <div class="help-cta reveal">
+          <a href="shop.html" class="btn btn-primary">Start Shopping</a>
+          <a href="contact.html" class="btn btn-ghost">Still Need Help?</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ SHARED FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="logo.png" alt="Pick & Wear" class="footer-logo" loading="lazy" />
+        <p>Trendy fashion, watches, tech & lifestyle essentials — all in one place. Pick your style, wear your confidence.</p>
+        <div class="socials">
+          <a href="https://wa.me/923192959355" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+          <a href="#" aria-label="Instagram">📸</a>
+          <a href="#" aria-label="Facebook">📘</a>
+          <a href="mailto:next.studio.official1@gmail.com" aria-label="Email">✉️</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="best-sellers.html">Best Sellers</a><a href="about.html">About</a></div>
+      <div class="footer-col"><h4>Categories</h4><a href="shop.html?cat=Men%27s%20Fashion">Men's Fashion</a><a href="shop.html?cat=Women%27s%20Accessories">Women's Accessories</a><a href="shop.html?cat=Home%20Decor">Home Decor</a><a href="shop.html?cat=Women%27s%20Bags">Women's Bags</a></div>
+      <div class="footer-col"><h4>Customer Support</h4><a href="contact.html">Contact Us</a><a href="help.html">Shipping & Returns</a><a href="help.html">FAQs</a><a href="help.html">Track Order</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Pick &amp; Wear. All rights reserved.</p></div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Shop Pick & Wear by category — men's & women's fashion, watches, tech, accessories and bags." />
+  <title>Shop By Categories — Pick &amp; Wear</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============ SHARED NAVBAR ============ -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand"><img src="logo.png" alt="Pick & Wear logo" class="brand-logo" /></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="categories.html" class="nav-link">Categories</a>
+        <a href="new-arrivals.html" class="nav-link">New Arrivals</a>
+        <a href="best-sellers.html" class="nav-link">Best Sellers</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="help.html" class="nav-link">Help</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="searchToggle" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
+        </button>
+        <a class="icon-btn cart-btn" href="cart.html" aria-label="Cart">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M7 18a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm10 0a2 2 0 1 0 2 2 2 2 0 0 0-2-2zM7.16 14h9.45a2 2 0 0 0 1.92-1.45l1.83-6.4A1 1 0 0 0 19.4 5H6.21l-.94-2H2v2h2l3.6 7.59-1.35 2.44A2 2 0 0 0 8 18h11v-2H8.42a.25.25 0 0 1-.22-.37z"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="icon-btn hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ SHARED SEARCH OVERLAY ============ -->
+  <div class="search-overlay" id="searchOverlay">
+    <button class="search-close" id="searchClose" aria-label="Close search">&times;</button>
+    <div class="search-box">
+      <h3>What are you looking for?</h3>
+      <input type="text" id="searchInput" placeholder="Search products, e.g. watch, bag, earbuds..." />
+      <div class="search-tags"><span>Track Suit</span><span>Gloves</span><span>Hair Mask</span><span>Wall Art</span><span>Sandals</span></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============ PAGE BANNER ============ -->
+    <section class="page-banner">
+      <div class="container reveal">
+        <span class="eyebrow">Browse</span>
+        <h1>Shop By Categories</h1>
+        <p>Find exactly what you're looking for across our curated collections.</p>
+        <div class="breadcrumb"><a href="index.html">Home</a> / Categories</div>
+      </div>
+    </section>
+
+    <!-- ============ CATEGORY CARDS ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="category-grid">
+          <article class="cat-card reveal">
+            <div class="cat-img" style="background:linear-gradient(135deg,#6b1e2e,#9a3a4d)"><span>🧥</span></div>
+            <div class="cat-body"><h3>Men's Fashion</h3><p>Trendy fits for everyday confidence.</p><a href="shop.html" class="link-arrow">Shop Now →</a></div>
+          </article>
+          <article class="cat-card reveal">
+            <div class="cat-img" style="background:linear-gradient(135deg,#c4a476,#e0c9a0)"><span>👗</span></div>
+            <div class="cat-body"><h3>Women's Fashion</h3><p>Elegant styles for every occasion.</p><a href="shop.html" class="link-arrow">Shop Now →</a></div>
+          </article>
+          <article class="cat-card reveal">
+            <div class="cat-img" style="background:linear-gradient(135deg,#3a2c2c,#6b4f4f)"><span>⌚</span></div>
+            <div class="cat-body"><h3>Watches</h3><p>Timeless pieces that make a statement.</p><a href="shop.html" class="link-arrow">Shop Now →</a></div>
+          </article>
+          <article class="cat-card reveal">
+            <div class="cat-img" style="background:linear-gradient(135deg,#1f3a4d,#3f6f8f)"><span>🎧</span></div>
+            <div class="cat-body"><h3>Tech Products</h3><p>Smart gadgets for a smarter life.</p><a href="shop.html" class="link-arrow">Shop Now →</a></div>
+          </article>
+          <article class="cat-card reveal">
+            <div class="cat-img" style="background:linear-gradient(135deg,#6b1e2e,#c4a476)"><span>👑</span></div>
+            <div class="cat-body"><h3>Accessories</h3><p>Finishing touches that define you.</p><a href="shop.html" class="link-arrow">Shop Now →</a></div>
+          </article>
+          <article class="cat-card reveal">
+            <div class="cat-img" style="background:linear-gradient(135deg,#8a5a3a,#c4a476)"><span>👜</span></div>
+            <div class="cat-body"><h3>Women's Bags</h3><p>Carry your day in style.</p><a href="shop.html" class="link-arrow">Shop Now →</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ SHARED FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="logo.png" alt="Pick & Wear" class="footer-logo" loading="lazy" />
+        <p>Trendy fashion, watches, tech & lifestyle essentials — all in one place. Pick your style, wear your confidence.</p>
+        <div class="socials"><a href="https://wa.me/923192959355" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a><a href="#" aria-label="Instagram">📸</a><a href="#" aria-label="Facebook">📘</a><a href="mailto:next.studio.official1@gmail.com" aria-label="Email">✉️</a></div>
+      </div>
+      <div class="footer-col"><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="best-sellers.html">Best Sellers</a><a href="about.html">About</a></div>
+      <div class="footer-col"><h4>Categories</h4><a href="shop.html?cat=Men%27s%20Fashion">Men's Fashion</a><a href="shop.html?cat=Women%27s%20Accessories">Women's Accessories</a><a href="shop.html?cat=Home%20Decor">Home Decor</a><a href="shop.html?cat=Women%27s%20Bags">Women's Bags</a></div>
+      <div class="footer-col"><h4>Customer Support</h4><a href="contact.html">Contact Us</a><a href="help.html">Shipping & Returns</a><a href="help.html">FAQs</a><a href="help.html">Track Order</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Pick &amp; Wear. All rights reserved.</p></div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
