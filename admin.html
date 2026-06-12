@@ -56,6 +56,28 @@
 
         <p class="admin-note reveal">ℹ️ This dashboard reads orders &amp; messages saved in this browser's local storage — a reliable backup that works even before Google Sheets is connected. For orders from <em>all</em> customers/devices in one place, connect the Google Sheet (see <code>ORDER-SYSTEM-SETUP.md</code>). Use <strong>Export</strong> to download a JSON backup.</p>
 
+        <!-- ===== Live status control (writes to the Google Sheet) ===== -->
+        <div class="admin-status-card reveal">
+          <h3>Update Order Status</h3>
+          <p class="admin-status-help">Set the status for any order — from any device. This writes to your Google Sheet, and the customer sees it live on the <a href="track.html" target="_blank" rel="noopener">Track Order</a> page. Requires the Apps Script to be deployed.</p>
+          <div class="admin-status-grid">
+            <label class="asf">
+              <span>Order ID</span>
+              <input type="text" id="asOrderId" placeholder="PW-YYYYMMDD-HHMMSS" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="asf">
+              <span>New status</span>
+              <select id="asStatus" aria-label="New order status"></select>
+            </label>
+            <label class="asf">
+              <span>Admin token <small>(only if set in Apps Script)</small></span>
+              <input type="password" id="asToken" placeholder="Leave empty if none" autocomplete="off" />
+            </label>
+            <button class="btn btn-primary" id="asUpdate" type="button">Update Status</button>
+          </div>
+          <p class="as-result" id="asResult" aria-live="polite"></p>
+        </div>
+
         <!-- Stats -->
         <div class="admin-stats reveal">
           <div class="admin-stat"><strong id="statOrders">0</strong><span>Orders</span></div>
@@ -101,7 +123,7 @@
       </div>
       <div class="footer-col"><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="best-sellers.html">Best Sellers</a><a href="about.html">About</a></div>
       <div class="footer-col"><h4>Categories</h4><a href="shop.html?cat=Men%27s%20Fashion">Men's Fashion</a><a href="shop.html?cat=Women%27s%20Accessories">Women's Accessories</a><a href="shop.html?cat=Home%20Decor">Home Decor</a><a href="shop.html?cat=Women%27s%20Bags">Women's Bags</a></div>
-      <div class="footer-col"><h4>Customer Support</h4><a href="contact.html">Contact Us</a><a href="help.html">Shipping & Returns</a><a href="help.html">FAQs</a><a href="help.html">Track Order</a></div>
+      <div class="footer-col"><h4>Customer Support</h4><a href="contact.html">Contact Us</a><a href="help.html">Shipping & Returns</a><a href="help.html">FAQs</a><a href="track.html">Track Order</a></div>
     </div>
     <div class="footer-bottom"><p>© 2026 Pick &amp; Wear. All rights reserved.</p></div>
   </footer>

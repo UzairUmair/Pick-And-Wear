@@ -41,6 +41,13 @@ var CONTACT_HEADERS = [
   "Date & Time", "Name", "Email", "Phone", "Subject", "Message", "Status"
 ];
 
+/* ---- Order status pipeline (powers track.html + admin status control) ---- */
+var ORDER_STATUS_FLOW = ["New Order", "Confirmed", "Processing", "Shipped", "Out for Delivery", "Delivered"];
+
+/* Optional admin protection. Leave "" to allow status updates with no token.
+   Set a secret word here to require ?token=THAT_WORD on setStatus requests. */
+var ADMIN_TOKEN = "";
+
 /* =================================================================
    doPost — called every time the website sends an order or a message.
    Routes by data.type: "contact" → message; anything else → order.
@@ -61,10 +68,99 @@ function doPost(e) {
   }
 }
 
-/* Simple GET so you can open the Web App URL in a browser to confirm
-   it's live. You should see the JSON message below. */
-function doGet() {
-  return json_({ result: "ok", message: "Pick & Wear order endpoint is running." });
+/* GET endpoint. Supports:
+     • no action            → health-check JSON ("endpoint is running")
+     • ?action=track        → look up an order's status for track.html
+     • ?action=setStatus    → admin updates an order's status
+   When ?callback=fn is present, the response is wrapped as JSONP so the
+   static site can READ it (the site posts orders with no-cors, which
+   cannot read replies — tracking needs a readable response, hence JSONP). */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var action = p.action || "";
+  var out;
+  try {
+    if (action === "track")          out = trackOrder_(p);
+    else if (action === "setStatus") out = setOrderStatus_(p);
+    else out = { result: "ok", message: "Pick & Wear order endpoint is running." };
+  } catch (err) {
+    out = { result: "error", message: String(err) };
+  }
+  return reply_(out, p.callback);
+}
+
+/* JSON, or JSONP when ?callback= is supplied. */
+function reply_(obj, callback) {
+  var body = JSON.stringify(obj);
+  if (callback) {
+    return ContentService
+      .createTextOutput(callback + "(" + body + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* Find every row for an Order ID and summarise it for the tracking page. */
+function trackOrder_(p) {
+  var orderId = String(p.orderId || "").trim();
+  if (!orderId) return { result: "error", message: "Missing orderId" };
+  var sheet = getOrdersSheet_();
+  var last = sheet.getLastRow();
+  if (last < 2) return { result: "notfound" };
+  var values = sheet.getRange(2, 1, last - 1, ORDER_HEADERS.length).getValues();
+  var want = orderId.toLowerCase();
+  var items = [], info = null, grand = 0;
+  for (var i = 0; i < values.length; i++) {
+    var row = values[i];
+    if (String(row[0]).trim().toLowerCase() !== want) continue;
+    if (!info) info = { orderId: String(row[0]).trim(), date: row[1], name: row[2], city: row[7], status: row[15] };
+    items.push({ name: row[8], category: row[9], qty: row[10], total: row[12] });
+    grand += Number(row[12]) || 0;
+  }
+  if (!info) return { result: "notfound" };
+  info.status = String(info.status || "New Order").trim() || "New Order";
+  info.items = items;
+  info.grandTotal = grand;
+  return { result: "success", order: info };
+}
+
+/* Update the "Order Status" cell on every row of an order, then recolor. */
+function setOrderStatus_(p) {
+  if (ADMIN_TOKEN && String(p.token || "") !== ADMIN_TOKEN) {
+    return { result: "error", message: "Unauthorized — wrong admin token." };
+  }
+  var orderId = String(p.orderId || "").trim();
+  var status = String(p.status || "").trim();
+  if (!orderId || !status) return { result: "error", message: "Missing orderId or status" };
+
+  var allowed = ORDER_STATUS_FLOW.concat(["Cancelled"]);
+  var canonical = null;
+  for (var k = 0; k < allowed.length; k++) {
+    if (allowed[k].toLowerCase() === status.toLowerCase()) { canonical = allowed[k]; break; }
+  }
+  if (!canonical) return { result: "error", message: "Unknown status: " + status };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = getOrdersSheet_();
+    var last = sheet.getLastRow();
+    if (last < 2) return { result: "notfound" };
+    var ids = sheet.getRange(2, 1, last - 1, 1).getValues();
+    var want = orderId.toLowerCase();
+    var updated = 0;
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]).trim().toLowerCase() !== want) continue;
+      var cell = sheet.getRange(i + 2, 16); // col 16 = Order Status
+      cell.setValue(canonical);
+      colorStatus_(cell);
+      updated++;
+    }
+    if (!updated) return { result: "notfound" };
+    return { result: "success", updated: updated, status: canonical };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* =================================================================
@@ -337,6 +433,9 @@ function colorStatus_(cell) {
   var bg = null, fg = "#1f1a1c";
   if (v === "new order" || v === "new") bg = "#cfe8ff"; // light blue
   else if (v === "confirmed")           bg = "#cdeccd"; // light green
+  else if (v === "processing")          bg = "#ffe2c2"; // light orange
+  else if (v === "shipped")             bg = "#cfe0ff"; // light periwinkle
+  else if (v === "out for delivery")    bg = "#e3defb"; // light indigo
   else if (v === "pending")             bg = "#fdf2c4"; // light yellow
   else if (v === "cancelled")           bg = "#f7c5c0"; // light red
   else if (v === "delivered")           bg = "#c8ecc8"; // light green

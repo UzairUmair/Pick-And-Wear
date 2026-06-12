@@ -1,0 +1,1 @@
+import{I as s}from"./index-uojc927x.js";import{R as i}from"./Reveal-Bc7MNABd.js";function l({eyebrow:e,title:n,subtitle:a,light:r=!1}){return s.jsxs(i,{className:"section-head",children:[e&&s.jsx("span",{className:`eyebrow${r?" light":""}`,children:e}),s.jsx("h2",{children:n}),a&&s.jsx("p",{children:a})]})}export{l as S};

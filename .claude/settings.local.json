@@ -1,7 +1,22 @@
 {
   "permissions": {
     "allow": [
-      "Bash(node --check script.js)"
+      "Bash(node --check script.js)",
+      "Bash(uipro --version)",
+      "Bash(echo \"exit: $?\")",
+      "Read(//c/Users/Uzair M.Umair/.claude/**)",
+      "Read(//c/Users/Uzair M.Umair/.claude/plugins/marketplaces/**)",
+      "Bash(npm install *)",
+      "Bash(node -e ' *)",
+      "Bash(npm run *)",
+      "Read(//tmp/**)",
+      "Bash(curl -s -o /tmp/pw-index.html -w \"%{http_code}\" http://localhost:5175/)",
+      "Bash(curl -s http://localhost:5175/src/components/hero/heroStory.js)",
+      "Bash(curl -s -o /dev/null -w \"heroStory.js: %{http_code}\\\\n\" http://localhost:5175/src/components/hero/heroStory.js)",
+      "Bash(curl -s -o /dev/null -w \"CinematicHero.jsx: %{http_code}\\\\n\" http://localhost:5175/src/components/hero/CinematicHero.jsx)",
+      "Bash(curl -s -o /dev/null -w \"ProductCluster.jsx: %{http_code}\\\\n\" http://localhost:5175/src/components/three/ProductCluster.jsx)",
+      "Bash(node *)",
+      "Bash(pkill -f \"vite\")"
     ]
   }
 }

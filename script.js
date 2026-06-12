@@ -1020,6 +1020,10 @@ function renderOrderSuccess() {
   }
   if (idEl) idEl.textContent = queryOrderId || order.orderId;
 
+  const trackBtn = document.getElementById("osTrackBtn");
+  const oid = queryOrderId || order.orderId;
+  if (trackBtn && oid) trackBtn.href = `track.html?orderId=${encodeURIComponent(oid)}`;
+
   if (recap) {
     const lines = order.items.map(
       (it) => `<div class="co-item"><span class="co-name">${it.name} <small>× ${it.qty}</small></span><span class="co-line">${rs(it.total)}</span></div>`
@@ -1080,21 +1084,74 @@ function setActiveNav() {
   });
 }
 
-/* Mobile hamburger menu */
+/* Mobile hamburger menu — slide-in panel with backdrop, close button,
+   body scroll lock, and close on link / backdrop / Escape. The backdrop
+   and close button are injected here so every page gets them without
+   editing each HTML file. */
 function initMobileMenu() {
   const hamburger = document.getElementById("hamburger");
   const navLinks = document.getElementById("navLinks");
   if (!hamburger || !navLinks) return;
-  hamburger.addEventListener("click", () => {
-    hamburger.classList.toggle("active");
-    navLinks.classList.toggle("open");
-  });
-  navLinks.querySelectorAll(".nav-link").forEach((link) =>
-    link.addEventListener("click", () => {
-      hamburger.classList.remove("active");
-      navLinks.classList.remove("open");
-    })
+
+  // Backdrop behind the panel
+  let backdrop = document.querySelector(".nav-backdrop");
+  if (!backdrop) {
+    backdrop = document.createElement("div");
+    backdrop.className = "nav-backdrop";
+    document.body.appendChild(backdrop);
+  }
+
+  // Close (×) button at the top of the panel
+  if (!navLinks.querySelector(".nav-close")) {
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "nav-close";
+    closeBtn.setAttribute("aria-label", "Close menu");
+    closeBtn.innerHTML = "&times;";
+    navLinks.prepend(closeBtn);
+    closeBtn.addEventListener("click", closeMenu);
+  }
+
+  function openMenu() {
+    hamburger.classList.add("active");
+    hamburger.setAttribute("aria-expanded", "true");
+    navLinks.classList.add("open");
+    backdrop.classList.add("show");
+    document.body.classList.add("menu-open");
+  }
+  function closeMenu() {
+    hamburger.classList.remove("active");
+    hamburger.setAttribute("aria-expanded", "false");
+    navLinks.classList.remove("open");
+    backdrop.classList.remove("show");
+    document.body.classList.remove("menu-open");
+  }
+
+  hamburger.addEventListener("click", () =>
+    navLinks.classList.contains("open") ? closeMenu() : openMenu()
   );
+  backdrop.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+  navLinks.querySelectorAll(".nav-link").forEach((link) =>
+    link.addEventListener("click", closeMenu)
+  );
+}
+
+/* Hero showcase video — respect reduced-motion (pause + show fallback frame)
+   and gracefully ignore a missing/undecodable video (the fallback image
+   layered behind it shows through automatically). */
+function initHeroVideo() {
+  const video = document.getElementById("heroVideo");
+  if (!video) return;
+  if (REDUCED_MOTION) {
+    try { video.removeAttribute("autoplay"); video.pause(); } catch {}
+    video.style.display = "none";   // reveal the static fallback image instead
+    return;
+  }
+  // Some mobile browsers need an explicit play() call after load
+  video.addEventListener("loadeddata", () => {
+    const p = video.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }, { once: true });
 }
 
 /* Search overlay — Enter (or tag click) sends you to the Shop page filtered */
@@ -1202,8 +1259,14 @@ function initFAQ() {
     const q = item.querySelector(".faq-q");
     q?.addEventListener("click", () => {
       const open = item.classList.contains("open");
-      items.forEach((i) => i.classList.remove("open"));
-      if (!open) item.classList.add("open");
+      items.forEach((i) => {
+        i.classList.remove("open");
+        i.querySelector(".faq-q")?.setAttribute("aria-expanded", "false");
+      });
+      if (!open) {
+        item.classList.add("open");
+        q.setAttribute("aria-expanded", "true");
+      }
     });
   });
 }
@@ -1437,6 +1500,171 @@ function renderAdmin() {
 }
 
 /* =============================================================
+   ORDER TRACKING (track.html) + ADMIN STATUS CONTROL (admin.html)
+   Reads/writes the Google Sheet via JSONP. Orders are POSTed with
+   no-cors (opaque, unreadable), so anything that must READ a reply
+   — tracking lookups, status updates — goes through doGet + JSONP.
+   ============================================================= */
+const ORDER_STATUS_FLOW = ["New Order", "Confirmed", "Processing", "Shipped", "Out for Delivery", "Delivered"];
+const STATUS_ICONS = {
+  "New Order": "📝", "Confirmed": "✅", "Processing": "📦",
+  "Shipped": "🚚", "Out for Delivery": "🛵", "Delivered": "🎉", "Cancelled": "✖",
+};
+
+/* Map any stored value onto a known status (handles legacy New/Pending). */
+function normalizeStatus(s) {
+  const t = String(s || "").trim().toLowerCase();
+  const known = ORDER_STATUS_FLOW.concat(["Cancelled"]).find((x) => x.toLowerCase() === t);
+  if (known) return known;
+  if (t === "new") return "New Order";
+  if (t === "pending") return "Processing";
+  return s ? String(s).trim() : "New Order";
+}
+
+/* JSONP call to the Apps Script Web App so the browser can read the reply. */
+function jsonp(params, timeoutMs = 12000) {
+  return new Promise((resolve, reject) => {
+    if (!isValidGoogleScriptUrl(GOOGLE_SCRIPT_URL)) {
+      reject(new Error("Tracking isn't connected yet (the Apps Script /exec URL is not set).")); return;
+    }
+    const cb = "pwcb_" + Math.random().toString(36).slice(2) + Date.now();
+    const qs = Object.keys(params)
+      .map((k) => encodeURIComponent(k) + "=" + encodeURIComponent(params[k]))
+      .join("&");
+    const script = document.createElement("script");
+    let done = false;
+    const finish = (fn, arg) => { if (done) return; done = true; delete window[cb]; script.remove(); clearTimeout(timer); fn(arg); };
+    const timer = setTimeout(() => finish(reject, new Error("Request timed out. Check your connection and try again.")), timeoutMs);
+    window[cb] = (data) => finish(resolve, data);
+    script.onerror = () => finish(reject, new Error("Could not reach the tracking server."));
+    script.src = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?") + qs + "&callback=" + cb;
+    document.body.appendChild(script);
+  });
+}
+
+function initTrack() {
+  const form = document.getElementById("trackForm");
+  if (!form) return;
+  const input = document.getElementById("trackInput");
+  const btn = document.getElementById("trackBtn");
+  const result = document.getElementById("trackResult");
+
+  const run = async (orderId) => {
+    const id = String(orderId || "").trim();
+    if (!id) { result.innerHTML = ""; input?.focus(); return; }
+    result.innerHTML = `<div class="track-loading">Looking up <strong>${escapeHTML(id)}</strong>…</div>`;
+    if (btn) { btn.disabled = true; btn.textContent = "Tracking…"; }
+    try {
+      const data = await jsonp({ action: "track", orderId: id });
+      if (data && data.result === "success" && data.order) renderTrackResult(data.order);
+      else if (data && data.result === "notfound") result.innerHTML = trackNotFoundHTML(id);
+      else result.innerHTML = `<div class="track-error">${escapeHTML((data && data.message) || "Something went wrong. Please try again.")}</div>`;
+    } catch (err) {
+      result.innerHTML = `<div class="track-error">${escapeHTML(err.message || "Could not reach the tracking server.")}</div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Track Order"; }
+    }
+  };
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); run(input?.value); });
+
+  const qsId = new URLSearchParams(location.search).get("orderId");
+  if (qsId && input) { input.value = qsId; run(qsId); }
+}
+
+function trackNotFoundHTML(id) {
+  return `<div class="track-card track-missing">
+      <h3>No order found for “${escapeHTML(id)}”</h3>
+      <p>Please double-check the Order ID — it looks like <strong>PW-YYYYMMDD-HHMMSS</strong>. If you ordered moments ago, wait a minute and try again.</p>
+      <p>Still stuck? <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
+    </div>`;
+}
+
+function renderTrackResult(order) {
+  const result = document.getElementById("trackResult");
+  if (!result) return;
+  const status = normalizeStatus(order.status);
+  const cancelled = status.toLowerCase() === "cancelled";
+  const idx = ORDER_STATUS_FLOW.indexOf(status);
+
+  const steps = ORDER_STATUS_FLOW.map((label, i) => {
+    const state = cancelled ? "" : (i < idx ? "done" : i === idx ? "current" : "");
+    return `<li class="track-step ${state}">
+        <span class="ts-dot">${STATUS_ICONS[label] || ""}</span>
+        <span class="ts-label">${label}</span>
+      </li>`;
+  }).join("");
+
+  const itemsHTML = (order.items || []).map((it) =>
+    `<div class="co-item"><span class="co-name">${escapeHTML(it.name || "")} <small>× ${escapeHTML(String(it.qty || 1))}</small></span>
+       <span class="co-line">${rs(Number(it.total) || 0)}</span></div>`).join("");
+
+  const dateStr = order.date ? escapeHTML(String(order.date)) : "—";
+
+  result.innerHTML = `
+    <div class="track-card">
+      <div class="track-card-head">
+        <div>
+          <span class="eyebrow">Order</span>
+          <h3 class="track-oid">${escapeHTML(order.orderId || "")}</h3>
+          <p class="track-meta">Placed ${dateStr}${order.city ? " · " + escapeHTML(String(order.city)) : ""}</p>
+        </div>
+        <span class="track-badge ${cancelled ? "is-cancelled" : "is-active"}">${STATUS_ICONS[status] || ""} ${escapeHTML(status)}</span>
+      </div>
+      ${cancelled
+        ? `<div class="track-cancelled-note">This order was cancelled. If you think this is a mistake, please <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener">contact us</a>.</div>`
+        : `<ol class="track-steps">${steps}</ol>`}
+      ${itemsHTML ? `<div class="track-items"><h4>Items</h4>${itemsHTML}
+        <div class="co-item track-total"><span class="co-name"><strong>Total</strong></span><span class="co-line"><strong>${rs(Number(order.grandTotal) || 0)}</strong></span></div>
+      </div>` : ""}
+    </div>`;
+}
+
+/* Admin: update an order's status on the Google Sheet (all devices see it). */
+function initAdminStatus() {
+  const btn = document.getElementById("asUpdate");
+  if (!btn) return;
+  const idEl = document.getElementById("asOrderId");
+  const statusEl = document.getElementById("asStatus");
+  const tokenEl = document.getElementById("asToken");
+  const resEl = document.getElementById("asResult");
+  const TKEY = "pw_admin_token";
+
+  if (statusEl && !statusEl.options.length) {
+    ORDER_STATUS_FLOW.concat(["Cancelled"]).forEach((s) => {
+      const o = document.createElement("option"); o.value = s; o.textContent = s; statusEl.appendChild(o);
+    });
+  }
+  if (tokenEl) {
+    try { tokenEl.value = localStorage.getItem(TKEY) || ""; } catch {}
+    tokenEl.addEventListener("change", () => { try { localStorage.setItem(TKEY, tokenEl.value.trim()); } catch {} });
+  }
+
+  const setMsg = (text, cls) => { if (resEl) { resEl.textContent = text; resEl.className = "as-result" + (cls ? " " + cls : ""); } };
+
+  btn.addEventListener("click", async () => {
+    const orderId = (idEl?.value || "").trim();
+    const status = statusEl?.value || "";
+    const token = (tokenEl?.value || "").trim();
+    if (!orderId) { setMsg("Enter an Order ID first.", "err"); idEl?.focus(); return; }
+    setMsg("Updating…", "");
+    btn.disabled = true;
+    try {
+      const params = { action: "setStatus", orderId, status };
+      if (token) params.token = token;
+      const data = await jsonp(params);
+      if (data && data.result === "success") setMsg(`✓ Updated ${data.updated} row(s) → ${data.status}`, "ok");
+      else if (data && data.result === "notfound") setMsg("No order found with that ID.", "err");
+      else setMsg((data && data.message) || "Update failed.", "err");
+    } catch (err) {
+      setMsg(err.message || "Could not reach the server.", "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+/* =============================================================
    INIT — run everything once the DOM is ready
    ============================================================= */
 document.addEventListener("DOMContentLoaded", () => {
@@ -1452,6 +1680,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initFAQ();
   initLazyImages();
   initHeroCategoryTiles();
+  initHeroVideo();
 
   // Page-specific (each is a no-op if its container is absent)
   renderHomeFeatured();
@@ -1467,6 +1696,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initCheckout();
   renderOrderSuccess();
   renderAdmin();
+  initTrack();
+  initAdminStatus();
   initImageFallbacks();
 
   // Animate + tilt everything currently on the page
