@@ -1,1 +1,0 @@
-import{I as o,J as n}from"./index-uojc927x.js";import{u as r}from"./useReducedMotion-BUjPQkZZ.js";function u({children:i,className:t=""}){return r()?o.jsx("div",{className:t,children:i}):o.jsx(n.div,{className:t,initial:{opacity:0,y:16},animate:{opacity:1,y:0},transition:{duration:.5,ease:[.22,1,.36,1]},children:i})}export{u as P};
