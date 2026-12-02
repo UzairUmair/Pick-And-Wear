@@ -19,6 +19,7 @@ export default function Navbar({ onSearch }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const drawerRef = useRef(null);
+  const menuButtonRef = useRef(null);
   const location = useLocation();
 
   // Sticky-nav shadow on scroll.
@@ -32,21 +33,26 @@ export default function Navbar({ onSearch }) {
   // Close the drawer on route change.
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
-  // Lock scroll + Esc + simple focus trap while the drawer is open.
+  // Keep keyboard focus in the drawer while it is open.
   useEffect(() => {
     if (!menuOpen) return;
     document.body.classList.add("menu-open");
+    const getFocusable = () => Array.from(
+      drawerRef.current?.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? []
+    ).filter((element) => element.getAttribute("aria-hidden") !== "true");
+    getFocusable()[0]?.focus();
+
     const onKey = (e) => {
       if (e.key === "Escape") setMenuOpen(false);
       if (e.key === "Tab" && drawerRef.current) {
-        const f = drawerRef.current.querySelectorAll("a,button");
-        if (!f.length) return;
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        const focusable = getFocusable();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !drawerRef.current.contains(document.activeElement))) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (!e.shiftKey && (document.activeElement === last || !drawerRef.current.contains(document.activeElement))) {
           e.preventDefault();
           first.focus();
         }
@@ -56,6 +62,7 @@ export default function Navbar({ onSearch }) {
     return () => {
       document.body.classList.remove("menu-open");
       document.removeEventListener("keydown", onKey);
+      menuButtonRef.current?.focus();
     };
   }, [menuOpen]);
 
@@ -99,12 +106,15 @@ export default function Navbar({ onSearch }) {
             </AnimatePresence>
           </Link>
           <button
+            ref={menuButtonRef}
             className={`icon-btn hamburger${menuOpen ? " active" : ""}`}
-            aria-label="Menu"
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
+            aria-controls={menuOpen ? "mobile-navigation" : undefined}
             onClick={() => setMenuOpen((v) => !v)}
           >
-            <span></span><span></span><span></span>
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
           </button>
         </div>
       </div>
@@ -122,7 +132,8 @@ export default function Navbar({ onSearch }) {
             <motion.nav
               ref={drawerRef}
               className="nav-links open"
-              aria-label="Mobile"
+              aria-label="Mobile navigation"
+              id="mobile-navigation"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
